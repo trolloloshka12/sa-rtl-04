@@ -1,0 +1,45 @@
+@startuml
+hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam sequenceMessageAlign center
+skinparam sequenceGroupBodyBackgroundColor #F7F7F7
+
+participant "Приложение" as App
+actor "Участник семьи" as User
+participant "Касса" as POS
+participant "Loyalty API" as API
+database "База" as DB
+queue "Очередь" as Queue
+participant "Обработчик" as Worker
+participant "CRM" as CRM
+
+== Приём покупки ==
+User -> POS : Оплачивает покупку
+POS -> API : sync · ID события, ключ чека\nтелефон, время, сумма
+API -> DB : sync · сохраняет событие
+API --> POS : sync · 202, покупка принята
+API ->> Queue : async · ID события
+
+== Начисление ==
+Queue ->> Worker : async · ID события
+Worker -> DB : sync · проверяет ключ чека
+break Чек уже начислен
+ Worker -> DB : sync · отмечает дубль
+end
+Worker -> CRM : sync · телефон и время покупки
+CRM --> Worker : sync · ID клиента или нет точного совпадения
+break Клиент не определён
+ Worker -> DB : sync · сохраняет заявку на проверку
+end
+Worker -> DB : sync · проверяет членство, пишет бонусы и баланс
+
+== Просмотр баланса ==
+User -> App : Открывает баланс
+App -> API : sync · запрос с сессией клиента
+API -> DB : sync · читает баланс семьи
+API --> App : sync · баланс и начисления
+App --> User : Показывает бонусы
+@enduml
