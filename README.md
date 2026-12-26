@@ -4,6 +4,14 @@
 **Код кейса:** RTL-04  
 **Суть:** Ретейлер хочет разрешить клиентам объединяться в семейные группы и совместно накапливать и использовать бонусы. Сейчас у каждого отдельный баланс.
 
+ОМ4
+
+Бриф  
+`https://github.com/trolloloshka12/sa-rtl-04/blob/main/docs/brief.md`
+
+Результаты приёмки  
+`https://github.com/trolloloshka12/sa-rtl-04/blob/main/docs/acceptance-review.md`
+
 ## Комментарии из LMS
 
 - **ОМ1.**
